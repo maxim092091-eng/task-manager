@@ -1,5 +1,5 @@
 # task-manager
-A web application that allows users to register, log in, and manage their personal tasks.
+A web application for managing personal tasks, with account registration and login.
 
 ## Features
 - Create an account and sign in.
