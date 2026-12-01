@@ -6,7 +6,7 @@ ALLOWED_STATUSES = ["todo", "in_progress", "done"]
 
 
 def get_tasks(
-    status: list[str], sort_by: str, sort_order: str, page: int, user_id: int
+    statuses: list[str], sort_by: str, sort_order: str, page: int, user_id: int
 ) -> tuple[int, list[sqlite3.Row]]:
     """Return a paginated list of tasks for a user."""
     ALLOWED_SORT_COLUMNS = {"created_at", "title", "status"}
@@ -20,10 +20,10 @@ def get_tasks(
     if sort_order not in ALLOWED_SORT_ORDERS:
         sort_order = "desc"
 
-    if not status:
-        status = ALLOWED_STATUSES
+    if any(status not in ALLOWED_STATUSES for status in statuses):
+        statuses = ALLOWED_STATUSES
 
-    placeholders = ", ".join("?" for _ in status)
+    placeholders = ", ".join("?" for _ in statuses)
     offset = (page - 1) * 10
 
     db = get_db()
@@ -34,18 +34,18 @@ def get_tasks(
         FROM tasks
         WHERE user_id = ? AND status IN ({placeholders}) 
         """,
-        (user_id, *status),
+        (user_id, *statuses),
     ).fetchone()[0]
 
     tasks = db.execute(
         f"""
-        SELECT title, description, status, created_at
+        SELECT id, title, description, status, created_at
         FROM tasks
         WHERE user_id = ? AND status IN ({placeholders}) 
         ORDER BY {sort_by} {sort_order}, id ASC
         LIMIT 10 OFFSET ?;
         """,
-        (user_id, *status, offset),
+        (user_id, *statuses, offset),
     ).fetchall()
 
     return (total_tasks, tasks)
@@ -158,5 +158,11 @@ def validate_task_params(
     if not title.strip():
         raise ValueError("Title cannot be empty")
 
+    if len(title) > 80:
+        raise ValueError("Title too long")
+
     if not isinstance(description, str):
         raise TypeError("Description must be a string")
+
+    if len(description) > 500:
+        raise ValueError("Description too long")

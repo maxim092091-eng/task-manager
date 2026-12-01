@@ -1,17 +1,16 @@
-from task_manager.routes import get_user_id_from_token
-from task_manager.tasks import create_task
-from task_manager.tokens import create_access_token, decode_access_token
+from task_manager.extensions import get_user_id_from_token
+from task_manager.tokens import decode_access_token
 
 
 def test_auth_page(client) -> None:
-    response = client.get("/auth")
+    response = client.get("/")
 
     assert response.status_code == 200
 
 
 def test_registration_route(app, client) -> None:
     response = client.post(
-        "/register",
+        "/api/auth/register",
         data={"name": "Alice", "email": "alice@gmail.com", "password": "alice123"},
     )
 
@@ -28,17 +27,20 @@ def test_registration_route(app, client) -> None:
 
 def test_invalid_registration_route(client) -> None:
     response = client.post(
-        "/register",
+        "/api/auth/register",
         data={"name": "Alice", "email": "invalid-email", "password": "alice123"},
     )
 
     assert response.status_code == 400
-    assert response.get_json() == {"error": "Invalid email address"}
+    assert response.get_json() == {
+        "error": "validation_error",
+        "message": "Invalid email address",
+    }
 
 
 def test_login_route(client, app, add_user) -> None:
     response = client.post(
-        "/login",
+        "/api/auth/login",
         data={"email": "alice@gmail.com", "password": "alice123"},
     )
 
@@ -55,19 +57,15 @@ def test_login_route(client, app, add_user) -> None:
 
 def test_invalid_login_route(client, add_user) -> None:
     response = client.post(
-        "/login",
+        "/api/auth/login",
         data={"email": "alice@gmail.com", "password": "invalid_password"},
     )
 
     assert response.status_code == 401
-    assert response.get_json() == {"error": "Invalid email or password"}
-
-
-def test_logout(client) -> None:
-    response = client.post("/logout")
-
-    assert response.status_code == 200
-    assert response.get_json() == {"message": "Logged out"}
+    assert response.get_json() == {
+        "error": "invalid_credentials",
+        "message": "Invalid email or password",
+    }
 
 
 def test_tasks_page(client) -> None:
@@ -76,94 +74,128 @@ def test_tasks_page(client) -> None:
     assert response.status_code == 200
 
 
-def test_get_user_id_from_token_returns_user_id(app) -> None:
-    with app.app_context():
-        token = create_access_token(123)
-
-    with app.test_request_context(headers={"Authorization": f"Bearer {token}"}):
-        assert get_user_id_from_token() == 123
+def test_get_user_id_from_token_returns_user_id(app, access_token) -> None:
+    with app.test_request_context(headers={"Authorization": f"Bearer {access_token}"}):
+        assert get_user_id_from_token() == 1
 
 
-def test_user_tasks_api(app, client) -> None:
-    with app.app_context():
-        token = create_access_token(1)
-
+def test_user_tasks_api(access_token, client, add_user, add_task) -> None:
     response = client.get(
         "/api/tasks",
-        headers={"Authorization": f"Bearer {token}"},
-        query_string={"status": "done", "sort": "title", "order": "desc", "page": 1},
+        headers={"Authorization": f"Bearer {access_token}"},
+        query_string={
+            "status": ["done"],
+            "sort": "title",
+            "order": "desc",
+            "current_page_num": 1,
+        },
     )
 
     assert response.status_code == 200
-    assert response.get_json() == {"tasks": [], "tasks_count": 0, "tasks_page": 1}
+    tasks_data = response.get_json()
+
+    tasks = tasks_data["tasks"][0]
+    assert tasks["id"] == 1
+    assert tasks["title"] == "TITLE"
+    assert tasks["description"] == "DESCRIPTION"
+    assert tasks["status"] == "done"
+    assert tasks["created_at"] is not None
+
+    assert tasks_data["num_tasks"] == 1
+    assert tasks_data["num_pages"] == 1
 
 
 def test_api_tasks_rejects_missing_token(client) -> None:
     response = client.get("/api/tasks")
 
     assert response.status_code == 401
-    assert response.get_json() == {"error": "Invalid or missing token"}
+    assert response.get_json() == {
+        "error": "invalid_or_missing_token",
+        "message": "Invalid or missing token",
+    }
 
 
-def test_api_create_new_tasks(app, client, add_user) -> None:
-    with app.app_context():
-        token = create_access_token(1)
-
+def test_api_create_new_tasks(access_token, client, add_user) -> None:
     response = client.post(
         "/api/tasks",
-        headers={"Authorization": f"Bearer {token}"},
+        headers={"Authorization": f"Bearer {access_token}"},
         json={"title": "Food", "description": "Milk"},
     )
 
-    assert response.status_code == 201
-    assert response.get_json() == {"operation_status": "Task created successfully"}
+    assert response.status_code == 204
 
 
-CREATE_TASK_PARAM = 1, "TITLE", "DESCRIPTION"
-
-
-def test_api_update_task_context(app, client, add_user) -> None:
-    with app.app_context():
-        token = create_access_token(1)
-        create_task(*CREATE_TASK_PARAM)
-
+def test_api_update_task_context(access_token, client, add_task) -> None:
     response = client.put(
         "/api/tasks/1/context",
-        headers={"Authorization": f"Bearer {token}"},
+        headers={"Authorization": f"Bearer {access_token}"},
         json={"title": "Food", "description": "Oat"},
     )
 
-    assert response.status_code == 200
-    assert response.get_json() == {
-        "operation_status": "Task context updated successfully"
-    }
+    assert response.status_code == 204
 
 
-def test_api_update_task_status(app, client, add_user) -> None:
-    with app.app_context():
-        token = create_access_token(1)
-        create_task(*CREATE_TASK_PARAM)
-
+def test_api_update_task_status(access_token, client, add_task) -> None:
     response = client.put(
         "/api/tasks/1/status",
-        headers={"Authorization": f"Bearer {token}"},
+        headers={"Authorization": f"Bearer {access_token}"},
         json={"status": "done"},
     )
 
-    assert response.status_code == 200
-    assert response.get_json() == {
-        "operation_status": "Task status updated successfully"
-    }
+    assert response.status_code == 204
 
 
-def test_api_delete_task(app, client, add_user) -> None:
-    with app.app_context():
-        token = create_access_token(1)
-        create_task(*CREATE_TASK_PARAM)
-
+def test_api_delete_task(access_token, client, add_task) -> None:
     response = client.delete(
         "/api/tasks/1",
-        headers={"Authorization": f"Bearer {token}"},
+        headers={"Authorization": f"Bearer {access_token}"},
     )
 
     assert response.status_code == 204
+
+
+def test_verify_auth(access_token, client, add_user):
+    response = client.get(
+        "/api/auth/session",
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+
+    assert response.status_code == 204
+
+
+def test_verify_auth_without_token(client):
+    response = client.get("/api/auth/session")
+
+    assert response.status_code == 401
+
+
+def test_get_name(access_token, client, add_user):
+    response = client.get(
+        "/api/users/username",
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+
+    assert response.status_code == 200
+    assert response.get_json() == {"username": "alice"}
+
+
+def test_delete_user(add_user, access_token, client):
+    response = client.delete(
+        "/api/users/delete",
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+
+    assert response.status_code == 204
+
+
+def test_delete_not_extist_user(access_token, client):
+    response = client.delete(
+        "/api/users/delete",
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+
+    assert response.status_code == 404
+    assert response.get_json() == {
+        "error": "User not found",
+        "message": "User not found",
+    }

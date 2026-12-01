@@ -5,14 +5,93 @@
     <meta charset="UTF-8" />
     <link
       rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}"/>
+      href="{{ url_for('static', filename='css/base.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/auth.css') }}"
+    />
   </head>
 
-<body>
-    <header>
+  <body>
+    <div class="container">
+      <header>
         <h1>Task manager</h1>
-    </header>
-    <main> 
+      </header>
+      <main>
+        <section id="login-panel">
+          <h2>Sign in</h2>
+          <form action="{{ url_for('main.login_route') }}" method="POST">
+            <div class="auth-inputs">
+              <input
+                type="text"
+                name="email"
+                placeholder="Enter your email"
+                maxlength="30"
+                required
+              />
+              <div class="password-field">
+                <input
+                  type="password"
+                  name="password"
+                  placeholder="Enter your password"
+                  maxlength="64"
+                  required
+                />
+                <button type="button" class="button-compact">👁</button>
+              </div>
+            </div>
+            <div class="auth-actions">
+              <a href="#register" data-auth-view="register">Registration</a>
+              <button type="submit" class="button-primary">Sign in</button>
+            </div>
+          </form>
+        </section>
 
-    </main>
+        <section id="register-panel" hidden>
+          <h2>Registration</h2>
+          <form action="{{ url_for('main.registration_route') }}" method="POST">
+            <div class="auth-inputs">
+              <input
+                type="text"
+                name="name"
+                placeholder="Enter your name"
+                minlength="3"
+                maxlength="30"
+                required
+              />
+              <input
+                type="text"
+                name="email"
+                placeholder="Enter your email"
+                minlength="3"
+                maxlength="30"
+                required
+              />
+              <div class="password-field">
+                <input
+                  type="password"
+                  name="password"
+                  placeholder="Enter your password"
+                  minlength="8"
+                  maxlength="64"
+                  required
+                />
+                <button type="button" class="button-compact">👁</button>
+              </div>
+            </div>
+            <div class="auth-actions">
+              <a href="#login" data-auth-view="login">Sign in</a>
+              <button type="submit" class="button-primary">Register</button>
+            </div>
+          </form>
+        </section>
+        <p id="error-message" role="alert"></p>
+      </main>
+    </div>
+    <script
+      type="module"
+      src="{{ url_for('static', filename='js/pages/auth.js') }}"
+    ></script>
+  </body>
 </html>

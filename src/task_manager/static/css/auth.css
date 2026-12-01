@@ -1,0 +1,97 @@
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  border: 2px solid #b1b0b0;
+  border-radius: 10px;
+
+  width: calc(100% - 32px);
+  max-width: 360px;
+  padding: 30px;
+
+  box-sizing: border-box;
+}
+
+form {
+  width: 100%;
+  max-width: 360px;
+}
+
+input {
+  width: 100%;
+}
+
+.auth-inputs {
+  display: flex;
+  flex-direction: column;
+
+  gap: 16px;
+}
+
+.auth-actions {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.auth-actions a {
+  text-decoration: none;
+  color: #1a73e8;
+
+  cursor: pointer;
+}
+
+.auth-actions a:hover {
+  color: #174ea6;
+}
+
+.auth-actions button {
+  border: none;
+}
+
+.password-field {
+  position: relative;
+  width: 100%;
+}
+
+.password-field button {
+  position: absolute;
+
+  top: 10%;
+  right: 2%;
+
+  border: none;
+
+  font-size: 22px;
+
+  padding: 0 6px;
+}
+
+.password-field button::after {
+  content: "";
+
+  display: none;
+
+  position: absolute;
+
+  width: 24px;
+  height: 2px;
+
+  background: #202124;
+
+  top: 50%;
+  left: 50%;
+
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.password-field button.active::after {
+  display: block;
+}

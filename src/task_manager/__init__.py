@@ -1,3 +1,4 @@
+import logging
 import os
 from datetime import timedelta
 from pathlib import Path
@@ -40,6 +41,8 @@ def create_app() -> Flask:
     app.config["DATABASE"] = str(data_path / "task_manager.sqlite3")
 
     app.teardown_appcontext(close_db)
+
+    app.logger.setLevel(logging.INFO)
 
     from task_manager.routes import main
 

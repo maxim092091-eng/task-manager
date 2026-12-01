@@ -17,13 +17,13 @@ def test_limiter_blocks_11st_request(
 
     for _ in range(10):
         response = client.post(
-            "/login",
+            "/api/auth/login",
             data={"email": EMAIL, "password": "alice123"},
         )
         assert response.status_code == 200
 
     response = client.post(
-        "/login",
+        "/api/auth/login",
         data={"email": EMAIL, "password": "alice123"},
     )
 
@@ -42,14 +42,14 @@ def test_rate_limiter_returns_throttling_error(
 
     assert (
         client.post(
-            "/login",
+            "/api/auth/login",
             data={"email": EMAIL, "password": "alice123"},
         ).status_code
         == 200
     )
 
     assert client.post(
-        "/login",
+        "/api/auth/login",
         data={"email": EMAIL, "password": "alice123"},
     ).get_json() == {
         "error": "throttling_exceed",

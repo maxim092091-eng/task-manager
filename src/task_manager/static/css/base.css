@@ -1,0 +1,117 @@
+@font-face {
+  font-family: "Inter";
+  src: url("/static/fonts/Inter-VariableFont_opsz,wght.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+}
+
+body {
+  font-family: "Inter", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #202124;
+}
+
+button {
+  color: #374151;
+  font: inherit;
+  font-weight: 500;
+  font-size: 14px;
+
+  cursor: pointer;
+
+  border-radius: 6px;
+  border: 1px solid #9ca3af;
+
+  padding: 0 16px;
+}
+
+.button-primary {
+  height: 36px;
+}
+
+.button-compact {
+  height: 32px;
+}
+
+button:hover {
+  filter: brightness(0.9);
+}
+
+input:not([type="checkbox"]),
+textarea {
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 8px 16px;
+
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  color: #161616;
+
+  border: 1px solid #8d8d8d;
+  border-radius: 6px;
+
+  cursor: text;
+}
+
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #4b5563;
+}
+
+select {
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0px 8px;
+
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+
+  border: 1px solid #8d8d8d;
+  border-radius: 6px;
+
+  cursor: pointer;
+}
+
+select option:checked {
+  background-color: #d1d5db;
+}
+
+input:not([type="checkbox"]):hover,
+textarea:hover,
+select option:hover {
+  filter: brightness(0.9);
+}
+
+select:hover {
+  border-color: #555a63;
+}
+
+input:not([type="checkbox"]):focus,
+textarea:focus {
+  background-color: #fff;
+  outline: 2px solid #6b7280;
+  outline-offset: 1px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 100px;
+  max-height: 250px;
+
+  resize: vertical;
+}
+
+dialog {
+  border-radius: 6px;
+  border: 1px solid #9ca3af;
+}

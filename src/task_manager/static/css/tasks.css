@@ -1,0 +1,144 @@
+main,
+header {
+  width: min(90%, 1400px);
+  margin-inline: auto;
+}
+
+header,
+.task-controls,
+.task-pagination,
+#task-filters-form,
+.modal-buttons,
+.status-filter-options label {
+  display: flex;
+  align-items: center;
+}
+
+header,
+.task-controls,
+.modal-buttons {
+  justify-content: space-between;
+}
+
+#task-filters-form {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.status-filter {
+  position: relative;
+}
+
+.status-filter summary {
+  cursor: pointer;
+}
+
+.status-filter-options {
+  top: 100%;
+  left: 0;
+  z-index: 1;
+  position: absolute;
+  display: grid;
+
+  background-color: #f5f5f5;
+  border: 1px solid #8d8d8d;
+
+  gap: 8px;
+  padding: 8px;
+}
+
+.status-filter-options label {
+  gap: 8px;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+}
+
+.status-filter-options input:hover {
+  filter: brightness(0.8);
+}
+
+.task-header,
+#task-container article {
+  display: grid;
+  align-items: center;
+
+  grid-template-columns:
+    minmax(20px, 30px)
+    minmax(100px, 1fr)
+    minmax(150px, 2fr)
+    110px
+    90px
+    80px
+    80px;
+  gap: 8px 16px;
+  padding: 8px 16px;
+}
+
+#task-container article h3 {
+  font-weight: 500;
+}
+
+.task-description-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.task-description {
+  font-size: 14px;
+}
+
+.text-wrap {
+  overflow-wrap: anywhere;
+}
+
+.collapsed {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.show-more {
+  border: none;
+  background: transparent;
+
+  align-self: flex-end;
+}
+
+.task-pagination {
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+
+#num-tasks {
+  margin-right: 24px;
+}
+
+#current-page-num {
+  min-height: 32px;
+  padding: 0px 8px;
+}
+
+.task-pagination button {
+  border: none;
+}
+
+.button-danger {
+  color: #b45353;
+  border: 1px solid #b45353;
+  background: transparent;
+}
+
+.button-danger:hover {
+  background: #fecaca;
+}
+
+#modal-form {
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+}

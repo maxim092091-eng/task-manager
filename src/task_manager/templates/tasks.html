@@ -1,0 +1,125 @@
+<!doctype html>
+<html>
+  <head>
+    <title>tasks</title>
+    <meta charset="UTF-8" />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/base.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/tasks.css') }}"
+    />
+  </head>
+
+  <body>
+    <header>
+      <h1>Task manager</h1>
+      <button id="log-out" class="button-primary">Log out</button>
+    </header>
+    <main>
+      <p id="error-message" role="alert"></p>
+      <section>
+        <h2 id="task-current-username"></h2>
+      </section>
+      <section class="task-controls">
+        <form id="task-filters-form">
+          <details class="status-filter">
+            <summary>Statuses</summary>
+            <div class="status-filter-options">
+              <label
+                ><input type="checkbox" name="status" value="todo" checked /> To
+                do</label
+              >
+              <label
+                ><input
+                  type="checkbox"
+                  name="status"
+                  value="in_progress"
+                  checked
+                />
+                In progress</label
+              >
+              <label
+                ><input type="checkbox" name="status" value="done" checked />
+                Done</label
+              >
+            </div>
+          </details>
+
+          <label for="task-sort">Sort by</label>
+          <select id="task-sort" name="sort">
+            <option value="created_at" selected>Created at</option>
+            <option value="title">Title</option>
+            <option value="status">Status</option>
+          </select>
+
+          <label for="task-order">Order</label>
+          <select id="task-order" name="order">
+            <option value="desc" selected>Descending</option>
+            <option value="asc">Ascending</option>
+          </select>
+        </form>
+        <button
+          type="button"
+          id="create-task-open-modal"
+          class="button-primary"
+        >
+          Create task
+        </button>
+      </section>
+      <section>
+        <div class="task-header">
+          <span>#</span>
+          <span>Title</span>
+          <span>Description</span>
+          <span>Status</span>
+          <span>Created at</span>
+        </div>
+        <div id="task-container"></div>
+      </section>
+      <section class="task-pagination">
+        <span id="num-tasks">0 tasks</span>
+        <form id="select-page-form">
+          <button
+            id="previous-page-button"
+            type="button"
+            class="button-compact"
+          >
+            &lt;
+          </button>
+          <input
+            id="current-page-num"
+            type="number"
+            name="current_page_num"
+            step="1"
+            min="1"
+            max="1"
+            value="1"
+            required
+          />
+          <span id="num-page">/1</span>
+          <button type="submit" class="button-compact">Ok</button>
+          <button id="next-page-button" type="button" class="button-compact">
+            &gt;
+          </button>
+        </form>
+      </section>
+      <section>
+        <h2>Account</h2>
+        <button
+          id="delete-account"
+          type="button"
+          class="button-primary button-danger"
+        >
+          Delete account
+        </button>
+      </section>
+    </main>
+    <script
+      type="module"
+      src="{{ url_for('static', filename='js/pages/tasks.js') }}"
+    ></script>
+  </body>
+</html>

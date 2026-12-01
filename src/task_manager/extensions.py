@@ -1,4 +1,5 @@
 import time
+from collections.abc import Callable
 from functools import wraps
 
 from flask import current_app, request
@@ -9,8 +10,10 @@ from .database import get_db
 
 def rate_limiter(
     limit: int = 60, window: int = 60, throttling: int = 0, key_type: str = "ip"
-):
-    def decorator(func):
+) -> Callable:
+    """Create a rate-limiting decorator."""
+
+    def decorator(func) -> Callable:
         @wraps(func)
         def wrapper(*args, **kwargs):
             if request.endpoint == "static":
@@ -20,7 +23,7 @@ def rate_limiter(
                 return func(*args, **kwargs)
 
             if key_type == "ip":
-                rate_limit_key = request.remote_addr
+                rate_limit_key = f"{request.remote_addr}:{request.endpoint}"
 
             elif key_type == "user":
                 try:
@@ -61,8 +64,7 @@ def rate_limiter(
                     return {
                         "error": "rate_limit_exceeded",
                         "message": (
-                            f"Too many requests. Try again in "
-                            f"{retry_after_text} seconds."
+                            f"Too many requests. Try again in {retry_after_text} seconds."
                         ),
                     }, 429
 

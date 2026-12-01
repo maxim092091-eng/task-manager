@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 from flask import Flask
 from task_manager import create_app
+from task_manager.tokens import create_access_token
 from werkzeug.security import generate_password_hash
 
 
@@ -45,3 +46,22 @@ def add_user(app):
 @pytest.fixture
 def frezing_current_time(monkeypatch):
     monkeypatch.setattr("task_manager.extensions.time.time", lambda: 1_000.0)
+
+
+@pytest.fixture
+def add_task(app, add_user):
+    database_path = Path(app.config["DATABASE"])
+    try:
+        with sqlite3.connect(database_path) as db:
+            db.execute(
+                "INSERT INTO tasks (user_id, title, description, status) VALUES (?, ?, ?, ?)",
+                (1, "TITLE", "DESCRIPTION", "done"),
+            )
+    finally:
+        db.close()
+
+
+@pytest.fixture
+def access_token(app):
+    with app.app_context():
+        return create_access_token(1)

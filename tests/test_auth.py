@@ -1,5 +1,5 @@
 import pytest
-from task_manager.auth import login, registration
+from task_manager.auth import delete_user, get_username_by_id, login, registration
 from task_manager.database import get_db
 from task_manager.tokens import decode_access_token
 
@@ -60,3 +60,19 @@ def test_invalid_login(app, email, password, add_user):
         pytest.raises(ValueError, match="Invalid email or password"),
     ):
         login(email, password)
+
+
+def test_get_username_by_id(app, add_user):
+    with app.app_context():
+        row = get_db().execute("SELECT id, name FROM users;").fetchone()
+        name = get_username_by_id(row["id"])
+
+    assert name == row["name"]
+
+
+def test_delete_user_by_id(app, add_user):
+    with app.app_context():
+        delete_user(1)
+
+    with app.app_context():
+        assert get_db().execute("SELECT id FROM users;").fetchone() is None
