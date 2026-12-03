@@ -36,14 +36,14 @@ def handle_unexpected_error(error) -> ResponseReturnValue:
 
 @main.get("/")
 @rate_limiter()
-def index() -> ResponseReturnValue:
+def index_route() -> ResponseReturnValue:
     """Render the auth page."""
     return render_template("auth.html")
 
 
 @main.get("/api/auth/session")
 @require_auth
-def verify_auth(user_id: int) -> ResponseReturnValue:
+def verify_auth_route(user_id: int) -> ResponseReturnValue:
     """Verify that a user exists by ID."""
     return "", 204
 
@@ -97,7 +97,7 @@ def login_route() -> ResponseReturnValue:
 
 @main.delete("/api/users/delete")
 @require_auth
-def delete_users(user_id: int) -> ResponseReturnValue:
+def delete_user_route(user_id: int) -> ResponseReturnValue:
     """Delete the currently authenticated user."""
     try:
         delete_user(user_id)
@@ -111,7 +111,7 @@ def delete_users(user_id: int) -> ResponseReturnValue:
 
 @main.get("/tasks")
 @rate_limiter()
-def tasks_page() -> ResponseReturnValue:
+def tasks_page_route() -> ResponseReturnValue:
     """Render the authenticated user's tasks page."""
     return render_template("tasks.html")
 
@@ -119,7 +119,7 @@ def tasks_page() -> ResponseReturnValue:
 @main.get("/api/tasks")
 @require_auth
 @rate_limiter(key_type="user")
-def get_user_tasks(user_id: int) -> ResponseReturnValue:
+def get_user_tasks_route(user_id: int) -> ResponseReturnValue:
     """Return the current user's tasks with pagination and filtering."""
 
     status = request.args.getlist("status")
@@ -141,7 +141,7 @@ def get_user_tasks(user_id: int) -> ResponseReturnValue:
 @main.post("/api/tasks")
 @require_auth
 @rate_limiter(throttling=1, key_type="user")
-def create_new_tasks(user_id: int) -> ResponseReturnValue:
+def create_task_route(user_id: int) -> ResponseReturnValue:
     """Create a new task for the authenticated user and return the operation result."""
     data = request.get_json()
 
@@ -161,7 +161,7 @@ def create_new_tasks(user_id: int) -> ResponseReturnValue:
 @main.put("/api/tasks/<int:task_id>/context")
 @require_auth
 @rate_limiter(throttling=1, key_type="user")
-def update_task_contexts(user_id: int, task_id: int) -> ResponseReturnValue:
+def update_task_context_route(user_id: int, task_id: int) -> ResponseReturnValue:
     """Update the title and description of an existing task for the authenticated user."""
     data = request.get_json()
 
@@ -181,7 +181,7 @@ def update_task_contexts(user_id: int, task_id: int) -> ResponseReturnValue:
 @main.put("/api/tasks/<int:task_id>/status")
 @require_auth
 @rate_limiter(throttling=1, key_type="user")
-def update_task_statuses(user_id: int, task_id: int) -> ResponseReturnValue:
+def update_task_status_route(user_id: int, task_id: int) -> ResponseReturnValue:
     """Update the status of an existing task for the authenticated user."""
     data = request.get_json()
     status = data.get("status", "todo").strip()
@@ -199,7 +199,7 @@ def update_task_statuses(user_id: int, task_id: int) -> ResponseReturnValue:
 @main.delete("/api/tasks/<int:task_id>")
 @require_auth
 @rate_limiter(throttling=1, key_type="user")
-def delete_tasks(user_id: int, task_id: int) -> ResponseReturnValue:
+def delete_task_route(user_id: int, task_id: int) -> ResponseReturnValue:
     """Delete a task belonging to the authenticated user."""
     delete_task(task_id, user_id)
 
@@ -208,6 +208,6 @@ def delete_tasks(user_id: int, task_id: int) -> ResponseReturnValue:
 
 @main.get("/api/users/username")
 @require_auth
-def get_username(user_id: int) -> ResponseReturnValue:
+def get_username_route(user_id: int) -> ResponseReturnValue:
     """Get the username of the authenticated user."""
     return jsonify(username=get_username_by_id(user_id)), 200
