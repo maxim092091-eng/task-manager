@@ -40,7 +40,7 @@ cd task-manager
 
 ### Create a virtual environment
 
-#### Windows
+#### Windows (Powershell)
 
 ```powershell
 py -m venv .venv
@@ -54,7 +54,7 @@ python3 -m venv .venv
 
 ### Activate the virtual environment
 
-#### Windows
+#### Windows (Powershell)
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
@@ -86,7 +86,7 @@ python -c "import secrets; print(secrets.token_hex(32))"
 
 Then set the generated values:
 
-#### Windows
+#### Windows (Powershell)
 ```powershell
 $env:FLASK_SECRET_KEY="<secret-key>"
 $env:JWT_SECRET_KEY="<jwt-secret-key>"
@@ -102,7 +102,7 @@ export JWT_SECRET_KEY="<jwt-secret-key>"
 
 Access tokens expire after 15 minutes by default. To change this, set `JWT_ACCESS_TOKEN_MINUTES` before starting the application:
 
-#### Windows
+#### Windows (Powershell)
 ```PowerShell
 $env:JWT_ACCESS_TOKEN_MINUTES="<minutes>"
 ```
@@ -116,7 +116,7 @@ export JWT_ACCESS_TOKEN_MINUTES="<minutes>"
 
 By default, the SQLite database is stored locally on the machine running the application. To store it in a different directory, set `TASK_MANAGER_DATA_PATH` before starting the application:
 
-#### Windows
+#### Windows (Powershell)
 ```PowerShell
 $env:TASK_MANAGER_DATA_PATH="<path>"
 ```
